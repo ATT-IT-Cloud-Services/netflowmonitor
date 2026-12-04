@@ -28,6 +28,20 @@ jobs:
           java-version: "25"
           cache: maven
 
+      # setup-java provides the JDK, not Maven. The leaseweb runner has no mvn.
+      - name: Install Maven
+        run: |
+          if command -v mvn >/dev/null 2>&1; then
+            mvn -version
+            exit 0
+          fi
+          version=3.10.2
+          archive="apache-maven-${version}-bin.tar.gz"
+          curl -fsSL -o "/tmp/${archive}" \
+            "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/${version}/${archive}"
+          tar -xzf "/tmp/${archive}" -C "${RUNNER_TEMP}"
+          echo "${RUNNER_TEMP}/apache-maven-${version}/bin" >> "${GITHUB_PATH}"
+
       - name: Build shaded JAR
         run: mvn -B -DskipTests package
 
